@@ -1,11 +1,10 @@
-// pages/AdminLogin.jsx
 import { useAdminLogin } from "../hooks/useAdminLogin";
 import { BrandingSection } from "./BrandingSection";
 import { FeatureGrid } from "./FeatureGrid";
 import { StatsDisplay } from "./StatsDisplay";
 import { TrustIndicators } from "./TrustIndicators";
 import { MobileHeader } from "./MobileHeader";
-import { LoginForm } from "./LoginForm";
+import LoginForm from "./LoginForm";
 import { Footer } from "./Footer";
 import { ConfirmationAlert } from "./ConfirmationAlert";
 import { ForgotPasswordModal } from "./ForgotPasswordModal";
@@ -14,15 +13,24 @@ export default function AdminLogin() {
   const {
     email,
     setEmail,
-    password,
-    setPassword,
     loading,
     error,
+    clearError,
+    mounted,
+    password,
+    setPassword,
     showPassword,
     setShowPassword,
     rememberMe,
     setRememberMe,
-    mounted,
+    otpMode,
+    setOtpMode,
+    otp,
+    setOtp,
+    otpSent,
+    setOtpSent,
+    otpLoading,
+    onSendOtp,
     showForgotModal,
     resetEmail,
     setResetEmail,
@@ -30,22 +38,22 @@ export default function AdminLogin() {
     resetMessage,
     resetError,
     showConfirmAlert,
-    handleSubmit,
-    handleForgotPasswordClick,
+    onForgotPassword,
     handleConfirmReset,
     handleResetPassword,
     closeModals,
-    clearError,
+    onSubmit,
   } = useAdminLogin();
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-slate-100 via-purple-50 to-indigo-100">
       <div
-        className={`relative w-full min-h-screen flex items-center justify-center p-4 transition-opacity duration-500 ${mounted ? "opacity-100" : "opacity-0"}`}
+        className={`relative w-full min-h-screen flex items-center justify-center p-4 transition-opacity duration-500 ${
+          mounted ? "opacity-100" : "opacity-0"
+        }`}
       >
         <div className="w-full max-w-[1400px] mx-auto">
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-            {/* Left Side - Branding & Features */}
             <div className="space-y-8">
               <BrandingSection />
               <FeatureGrid />
@@ -53,26 +61,31 @@ export default function AdminLogin() {
               <TrustIndicators />
             </div>
 
-            {/* Right Side - Login Form */}
             <div className="w-full max-w-md mx-auto lg:mx-0 lg:ml-auto">
               <MobileHeader />
-
               <LoginForm
                 email={email}
                 setEmail={setEmail}
-                password={password}
-                setPassword={setPassword}
                 loading={loading}
                 error={error}
+                clearError={clearError}
+                onSubmit={onSubmit}
+                password={password}
+                setPassword={setPassword}
                 showPassword={showPassword}
                 setShowPassword={setShowPassword}
                 rememberMe={rememberMe}
                 setRememberMe={setRememberMe}
-                onSubmit={handleSubmit}
-                onForgotPassword={handleForgotPasswordClick}
-                clearError={clearError}
+                onForgotPassword={onForgotPassword}
+                otpMode={otpMode}
+                setOtpMode={setOtpMode}
+                otp={otp}
+                setOtp={setOtp}
+                otpSent={otpSent}
+                setOtpSent={setOtpSent}
+                onSendOtp={onSendOtp}
+                otpLoading={otpLoading}
               />
-
               <Footer />
             </div>
           </div>
@@ -105,7 +118,6 @@ export default function AdminLogin() {
             opacity: 1;
           }
         }
-
         @keyframes scaleIn {
           from {
             opacity: 0;
@@ -116,15 +128,12 @@ export default function AdminLogin() {
             transform: scale(1);
           }
         }
-
         .animate-fadeIn {
           animation: fadeIn 0.2s ease-out;
         }
-
         .animate-scaleIn {
           animation: scaleIn 0.3s ease-out;
         }
-
         @media (max-width: 640px) {
           input,
           button {
